@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model KitchenUser {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  name         String   @default("Cevichería Donde Mely")
+  role         String   @default("KITCHEN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  order     Int       @default(0)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id          String           @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  imageUrl    String
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  isAvailable Boolean          @default(true)
+  options     ProductOption[]
+  toppings    ProductTopping[]
+  syrups      ProductSyrup[]
+  orderItems  OrderItem[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductOption {
+  id        String   @id @default(uuid())
+  name      String
+  price     Float    @default(0) // Extra cost or variant price
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model ProductTopping {
+  id        String   @id @default(uuid())
+  name      String
+  price     Float    @default(0)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model ProductSyrup {
+  id        String   @id @default(uuid())
+  name      String
+  price     Float    @default(0)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+enum OrderType {
+  PICKUP
+  DELIVERY
+  DINE_IN
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+  NOT_PICKED_UP
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  orderNumber    Int         @default(autoincrement())
+  orderType      OrderType
+  status         OrderStatus @default(PENDING)
+  total          Float
+  customerName   String
+  
+  // Specific fields for PICKUP
+  pickupTime     DateTime?
+  pickupMarginEnd DateTime? // pickupTime + 40 mins
+  
+  // Specific fields for DELIVERY
+  deliveryAddress String?
+  googleMapsUrl   String?
+  latitude        Float?
+  longitude       Float?
+  
+  // Specific fields for DINE_IN
+  tableNumber    String?
+  
+  items          OrderItem[]
+  notes          String?
+  isManual       Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model OrderItem {
+  id               String   @id @default(uuid())
+  orderId          String
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId        String?
+  product          Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName      String
+  unitPrice        Float
+  quantity         Int
+  subtotal         Float
+  selectedOption   String?
+  selectedToppings String?  // JSON serialized string or comma-separated
+  selectedSyrup    String?
+  createdAt        DateTime @default(now())
+}
