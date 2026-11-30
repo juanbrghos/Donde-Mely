@@ -10,6 +10,12 @@ const LOGIN_ATTEMPT_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
+function jsonResponse(body: unknown, init?: ResponseInit) {
+  const response = NextResponse.json(body, init);
+  response.headers.set('Cache-Control', 'no-store, max-age=0');
+  return response;
+}
+
 function getAttemptKey(request: Request, username: string): string {
   const forwardedFor = request.headers.get('x-forwarded-for');
   const clientIp = forwardedFor?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
@@ -22,7 +28,7 @@ export async function POST(request: Request) {
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json(
+      return jsonResponse(
         { success: false, error: 'Cuerpo de la petición inválido.' },
         { status: 400 }
       );
@@ -31,19 +37,20 @@ export async function POST(request: Request) {
     const parseResult = KitchenLoginSchema.safeParse(body);
     if (!parseResult.success) {
       const firstIssue = parseResult.error.issues[0]?.message || 'Datos de inicio de sesión inválidos.';
-      return NextResponse.json(
+      return jsonResponse(
         { success: false, error: firstIssue },
         { status: 400 }
       );
     }
 
-    const { username, password } = parseResult.data;
+    const username = parseResult.data.username.trim();
+    const { password } = parseResult.data;
 
     const attemptKey = getAttemptKey(request, username);
     const now = Date.now();
     const attempts = loginAttempts.get(attemptKey);
     if (attempts && attempts.resetAt > now && attempts.count >= LOGIN_ATTEMPT_LIMIT) {
-      return NextResponse.json(
+      return jsonResponse(
         { success: false, error: 'Usuario o contraseña incorrectos. Intenta más tarde.' },
         { status: 429, headers: { 'Retry-After': String(Math.ceil((attempts.resetAt - now) / 1000)) } }
       );
@@ -66,7 +73,7 @@ export async function POST(request: Request) {
         resetAt: current && current.resetAt > now ? current.resetAt : now + LOGIN_WINDOW_MS,
       });
       // Non-revealing generic error message
-      return NextResponse.json(
+      return jsonResponse(
         { success: false, error: 'Usuario o contraseña incorrectos.' },
         { status: 401 }
       );
@@ -80,7 +87,7 @@ export async function POST(request: Request) {
     });
     loginAttempts.delete(attemptKey);
 
-    const response = NextResponse.json({
+    const response = jsonResponse({
       success: true,
       message: 'Inicio de sesión exitoso',
     });
@@ -98,7 +105,7 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     console.error('Login error:', error);
-    return NextResponse.json(
+    return jsonResponse(
       { success: false, error: 'Error interno en autenticación. Intenta nuevamente.' },
       { status: 500 }
     );

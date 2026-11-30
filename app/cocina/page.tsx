@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Order, OrderStatus, OrderType, Category } from '@/lib/types';
+import { requiresBeerSelection } from '@/lib/types';
 import { ManualOrderModal } from '@/components/ManualOrderModal';
 import { isSafeGoogleMapsUrl } from '@/lib/validations';
 import {
@@ -585,7 +586,9 @@ export default function KitchenDashboard() {
 
                                   {item.selectedOption && (
                                     <span className="inline-block text-[10px] font-bold text-[#FACC15] bg-[#151519] border border-[#FACC15]/20 px-1.5 py-0.5 rounded mt-1">
-                                      {item.selectedOption}
+                                      {requiresBeerSelection(item.productName)
+                                        ? `Tipo de cerveza: ${item.selectedOption}`
+                                        : item.selectedOption}
                                     </span>
                                   )}
 

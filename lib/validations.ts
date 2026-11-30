@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BEER_OPTIONS, requiresBeerSelection } from '@/lib/types';
 
 export const KitchenLoginSchema = z.object({
   username: z
@@ -174,11 +175,20 @@ export function isSafeGoogleMapsUrl(url?: string | null): boolean {
 export function getOrderItemSelectionError(
   item: z.infer<typeof OrderItemSchema>,
   product: {
+    name: string;
     options: { name: string }[];
     toppings: { name: string }[];
     syrups: { name: string }[];
   }
 ): string | null {
+  if (requiresBeerSelection(product.name)) {
+    if (!item.selectedOption) {
+      return 'Debes seleccionar el tipo de cerveza para este producto.';
+    }
+    if (!BEER_OPTIONS.some((option) => option === item.selectedOption)) {
+      return 'El tipo de cerveza seleccionado no está disponible.';
+    }
+  }
   if (item.selectedOption && !product.options.some((option) => option.name === item.selectedOption)) {
     return 'La opción seleccionada no está disponible para este producto.';
   }

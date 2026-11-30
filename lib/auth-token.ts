@@ -14,7 +14,7 @@ const SessionClaimsSchema = z.object({
 export type KitchenSessionPayload = z.infer<typeof SessionClaimsSchema>;
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET;
+  const secret = process.env.AUTH_SECRET?.trim();
   if (!secret || secret.length < 32) {
     throw new Error('AUTH_SECRET must be configured with at least 32 characters.');
   }

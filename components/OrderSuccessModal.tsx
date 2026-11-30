@@ -1,5 +1,6 @@
 import React from 'react';
 import { Order } from '@/lib/types';
+import { requiresBeerSelection } from '@/lib/types';
 import { CheckCircle2, Clock, MapPin, UtensilsCrossed, AlertTriangle } from 'lucide-react';
 
 interface Props {
@@ -100,6 +101,25 @@ export const OrderSuccessModal: React.FC<Props> = ({ order, isOpen, onClose }) =
               <span className="font-bold text-[#FACC15]">{order.tableNumber}</span>
             </div>
           )}
+
+          <div className="space-y-1.5 border-t border-[#2A2A32] pt-2">
+            <span className="text-[#A1A1AA] font-medium">Productos:</span>
+            {order.items.map((item) => (
+              <div key={item.id} className="flex items-start justify-between gap-2">
+                <span className="font-semibold text-[#F4F4F5]">
+                  {item.quantity}x {item.productName}
+                  {item.selectedOption && (
+                    <span className="block text-[11px] text-[#FACC15]">
+                      {requiresBeerSelection(item.productName)
+                        ? `Tipo de cerveza: ${item.selectedOption}`
+                        : item.selectedOption}
+                    </span>
+                  )}
+                </span>
+                <span className="font-bold whitespace-nowrap">Q{item.subtotal.toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-[#2A2A32] font-black text-sm">
             <span className="text-[#A1A1AA]">Total a pagar:</span>

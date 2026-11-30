@@ -1,3 +1,10 @@
+export const BEER_SELECTION_PRODUCT_NAMES = ['Picona', 'Michelada', 'Miche Pincho'] as const;
+export const BEER_OPTIONS = ['Gallo', 'Tecate', 'Corona'] as const;
+
+export function requiresBeerSelection(productName: string): boolean {
+  return BEER_SELECTION_PRODUCT_NAMES.some((name) => name === productName);
+}
+
 export interface ProductOption {
   id: string;
   name: string;

@@ -8,7 +8,7 @@ async function main() {
 
   // 1. Kitchen User
   const kitchenUsername = process.env.KITCHEN_USER?.trim();
-  const kitchenPassword = process.env.KITCHEN_PASS;
+  const kitchenPassword = process.env.KITCHEN_PASS?.trim();
   if (!kitchenUsername || !kitchenPassword) {
     throw new Error('KITCHEN_USER and KITCHEN_PASS must be configured before seeding.');
   }
@@ -114,21 +114,24 @@ async function main() {
       description: 'Preparación clásica con limón, sal, salsas negras y escarchado de la casa.',
       price: 30.00,
       imageUrl: '/menu/Michelada.webp',
-      categorySlug: 'bebidas-preparadas'
+      categorySlug: 'bebidas-preparadas',
+      options: [{ name: 'Gallo', price: 0 }, { name: 'Tecate', price: 0 }, { name: 'Corona', price: 0 }]
     },
     {
       name: 'Miche Pincho',
       description: 'Michelada especial acompañada de delicioso pincho de mariscos y botana.',
       price: 40.00,
       imageUrl: '/menu/Miche Pincho.webp',
-      categorySlug: 'bebidas-preparadas'
+      categorySlug: 'bebidas-preparadas',
+      options: [{ name: 'Gallo', price: 0 }, { name: 'Tecate', price: 0 }, { name: 'Corona', price: 0 }]
     },
     {
       name: 'Picona',
       description: 'Bebida picante con el toque único y tradicional de Donde Mely.',
       price: 20.00,
       imageUrl: '/menu/Picona.webp',
-      categorySlug: 'bebidas-preparadas'
+      categorySlug: 'bebidas-preparadas',
+      options: [{ name: 'Gallo', price: 0 }, { name: 'Tecate', price: 0 }, { name: 'Corona', price: 0 }]
     },
 
     // Ceviches

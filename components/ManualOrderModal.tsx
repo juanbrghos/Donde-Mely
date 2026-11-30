@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Category, Product, OrderType, Order } from '@/lib/types';
+import { BEER_OPTIONS, requiresBeerSelection } from '@/lib/types';
 import {
   X,
   Plus,
@@ -70,7 +71,9 @@ export const ManualOrderModal: React.FC<Props> = ({
     setQuantity(1);
 
     const prod = allProducts.find((p) => p.id === productId);
-    if (prod && prod.options.length > 0) {
+    if (prod && requiresBeerSelection(prod.name)) {
+      setSelectedOptionName('');
+    } else if (prod && prod.options.length > 0) {
       setSelectedOptionName(prod.options[0].name);
     } else {
       setSelectedOptionName('');
@@ -79,6 +82,7 @@ export const ManualOrderModal: React.FC<Props> = ({
 
   const handleAddProductToManualOrder = () => {
     if (!currentProduct) return;
+    if (requiresBeerSelection(currentProduct.name) && !selectedOptionName) return;
 
     let unitPrice = currentProduct.price;
     if (selectedOptionName) {
@@ -379,15 +383,25 @@ export const ManualOrderModal: React.FC<Props> = ({
                 </select>
               </div>
 
-              {currentProduct && currentProduct.options.length > 0 && (
+              {currentProduct && (currentProduct.options.length > 0 || requiresBeerSelection(currentProduct.name)) && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#A1A1AA] mb-1">Opción / Variante</label>
+                  <label className="block text-[11px] font-bold text-[#A1A1AA] mb-1">
+                    {requiresBeerSelection(currentProduct.name) ? 'Tipo de cerveza *' : 'Opción / Variante'}
+                  </label>
                   <select
                     value={selectedOptionName}
                     onChange={(e) => setSelectedOptionName(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-[#151519] border border-[#2A2A32] text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#FACC15]"
                   >
-                    {currentProduct.options.map((opt) => (
+                    {requiresBeerSelection(currentProduct.name) && (
+                      <option value="">-- Selecciona Gallo, Tecate o Corona --</option>
+                    )}
+                    {(requiresBeerSelection(currentProduct.name)
+                      ? BEER_OPTIONS.map((name) =>
+                          currentProduct.options.find((option) => option.name === name) ?? { name, price: 0 }
+                        )
+                      : currentProduct.options
+                    ).map((opt) => (
                       <option key={opt.name} value={opt.name}>
                         {opt.name} {opt.price > 0 ? `(Q${opt.price.toFixed(2)})` : ''}
                       </option>
@@ -458,7 +472,12 @@ export const ManualOrderModal: React.FC<Props> = ({
             {currentProduct && (
               <div className="flex items-center justify-between pt-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#A1A1AA] font-bold">Cantidad:</span>
+                  <div className="text-xs text-[#A1A1AA] font-bold">
+                    <span>Cantidad:</span>
+                    {requiresBeerSelection(currentProduct.name) && !selectedOptionName && (
+                      <span className="block text-[#FACC15]">Selecciona el tipo de cerveza para continuar.</span>
+                    )}
+                  </div>
                   <div className="flex items-center bg-[#151519] border border-[#2A2A32] rounded-lg p-1">
                     <button
                       type="button"
@@ -481,7 +500,8 @@ export const ManualOrderModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handleAddProductToManualOrder}
-                  className="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-[#FDE047] text-[#0B0B0D] font-black text-xs flex items-center gap-1.5 transition-colors"
+                  disabled={requiresBeerSelection(currentProduct.name) && !selectedOptionName}
+                  className="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-[#FDE047] disabled:opacity-40 disabled:cursor-not-allowed text-[#0B0B0D] font-black text-xs flex items-center gap-1.5 transition-colors"
                 >
                   <Plus className="w-4 h-4 stroke-[3]" />
                   <span>Añadir a comanda</span>
@@ -511,7 +531,11 @@ export const ManualOrderModal: React.FC<Props> = ({
                         {item.quantity}x {item.productName}
                       </span>
                       {item.selectedOption && (
-                        <span className="text-[#FACC15] ml-1.5 font-bold">({item.selectedOption})</span>
+                        <span className="text-[#FACC15] ml-1.5 font-bold">
+                          ({requiresBeerSelection(item.productName)
+                            ? `Tipo de cerveza: ${item.selectedOption}`
+                            : item.selectedOption})
+                        </span>
                       )}
                       {item.selectedToppings && item.selectedToppings.length > 0 && (
                         <span className="text-[#A1A1AA] ml-1.5">

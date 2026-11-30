@@ -10,7 +10,7 @@ const COOKIE_NAME = 'donde_mely_kitchen_session';
 
 export async function getKitchenSession(): Promise<KitchenSessionPayload | null> {
   const cookieStore = cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
+  const token = cookieStore.get(COOKIE_NAME)?.value.trim();
   if (!token) return null;
 
   const session = await verifySessionToken(token);

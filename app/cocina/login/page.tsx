@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChefHat, Lock, User, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
@@ -10,11 +10,13 @@ export default function KitchenLoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submissionInProgress.current) return;
     setError('');
 
     const cleanUsername = username.trim();
@@ -25,7 +27,8 @@ export default function KitchenLoginPage() {
       return;
     }
 
-    setLoading(true);
+    submissionInProgress.current = true;
+    setIsSubmitting(true);
 
     try {
       const res = await fetch('/api/kitchen/login', {
@@ -39,8 +42,8 @@ export default function KitchenLoginPage() {
         throw new Error(data.error || 'Usuario o contraseña incorrectos.');
       }
 
-      router.push('/cocina');
       router.refresh();
+      window.location.assign('/cocina');
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -48,7 +51,8 @@ export default function KitchenLoginPage() {
         setError('Error de autenticación. Intenta nuevamente.');
       }
     } finally {
-      setLoading(false);
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -96,6 +100,7 @@ export default function KitchenLoginPage() {
                   type="text"
                   required
                   autoComplete="off"
+                  disabled={isSubmitting}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Ingresa tu usuario"
@@ -114,6 +119,7 @@ export default function KitchenLoginPage() {
                   type="password"
                   required
                   autoComplete="new-password"
+                  disabled={isSubmitting}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Ingresa tu contraseña"
@@ -131,10 +137,10 @@ export default function KitchenLoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={isSubmitting}
               className="w-full py-3 rounded-xl bg-[#FACC15] hover:bg-[#FDE047] text-[#0B0B0D] font-black text-sm shadow-lg shadow-[#FACC15]/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
-              {loading ? (
+              {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Verificando credenciales...</span>

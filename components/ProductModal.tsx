@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Product, ProductOption, CartItem } from '@/lib/types';
+import { Product, ProductOption, CartItem, BEER_OPTIONS, requiresBeerSelection } from '@/lib/types';
 import { X, Plus, Minus, Check } from 'lucide-react';
 import Image from 'next/image';
 
@@ -29,7 +29,9 @@ export const ProductModal: React.FC<Props> = ({
       setSelectedToppings([]);
       setSelectedSyrup('');
 
-      if (product.options.length > 0) {
+      if (requiresBeerSelection(product.name)) {
+        setSelectedOption(null);
+      } else if (product.options.length > 0) {
         setSelectedOption(product.options[0]);
       } else {
         setSelectedOption(null);
@@ -44,6 +46,7 @@ export const ProductModal: React.FC<Props> = ({
     : product.price;
 
   const currentSubtotal = Math.round(currentUnitPrice * quantity * 100) / 100;
+  const isBeerSelectionRequired = requiresBeerSelection(product.name);
 
   const handleToggleTopping = (toppingName: string) => {
     if (selectedToppings.includes(toppingName)) {
@@ -56,6 +59,8 @@ export const ProductModal: React.FC<Props> = ({
   };
 
   const handleAdd = () => {
+    if (requiresBeerSelection(product.name) && !selectedOption) return;
+
     const cartItem: CartItem = {
       id: `${product.id}-${selectedOption?.name || 'def'}-${selectedToppings.sort().join('-')}-${selectedSyrup || 'none'}`,
       product,
@@ -110,14 +115,19 @@ export const ProductModal: React.FC<Props> = ({
           )}
 
           {/* Options (e.g. Con alcohol / Sin alcohol, Conchas Docena / Media docena, Ceviche variantes) */}
-          {product.options.length > 0 && (
+          {(isBeerSelectionRequired || product.options.length > 0) && (
             <div className="pt-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#D4D4D8] mb-2.5 flex items-center justify-between">
-                <span>Selecciona una opción:</span>
+                <span>{isBeerSelectionRequired ? 'Tipo de cerveza:' : 'Selecciona una opción:'}</span>
                 <span className="text-[#FACC15] text-[11px] font-bold">Obligatorio</span>
               </h4>
               <div className="grid grid-cols-2 gap-2">
-                {product.options.map((opt) => {
+                {(isBeerSelectionRequired
+                  ? BEER_OPTIONS.map((name) =>
+                      product.options.find((option) => option.name === name) ?? { id: name, name, price: 0 }
+                    )
+                  : product.options
+                ).map((opt) => {
                   const isSelected = selectedOption?.name === opt.name;
                   return (
                     <button
@@ -284,7 +294,8 @@ export const ProductModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleAdd}
-            className="flex-1 py-3 px-5 rounded-2xl bg-[#FACC15] hover:bg-[#FDE047] text-[#0B0B0D] font-black text-sm shadow-lg shadow-[#FACC15]/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            disabled={isBeerSelectionRequired && !selectedOption}
+            className="flex-1 py-3 px-5 rounded-2xl bg-[#FACC15] hover:bg-[#FDE047] disabled:opacity-40 disabled:cursor-not-allowed text-[#0B0B0D] font-black text-sm shadow-lg shadow-[#FACC15]/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
           >
             <span>Agregar a la orden</span>
           </button>

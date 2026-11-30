@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CartItem, OrderType, Order } from '@/lib/types';
+import { CartItem, OrderType, Order, BEER_OPTIONS, requiresBeerSelection } from '@/lib/types';
 import {
   X,
   Trash2,
@@ -98,6 +98,14 @@ export const CartDrawer: React.FC<Props> = ({
 
     if (items.length === 0) {
       setErrorMessage('Tu carrito está vacío. Agrega productos para ordenar.');
+      return;
+    }
+
+    if (items.some((item) =>
+      requiresBeerSelection(item.product.name) &&
+      !BEER_OPTIONS.some((option) => option === item.selectedOption)
+    )) {
+      setErrorMessage('Selecciona Gallo, Tecate o Corona para cada Picona, Michelada o Miche Pincho.');
       return;
     }
 
@@ -238,7 +246,9 @@ export const CartDrawer: React.FC<Props> = ({
                     </h4>
                     {item.selectedOption && (
                       <span className="inline-block text-[11px] font-bold text-[#FACC15] bg-[#FACC15]/10 border border-[#FACC15]/20 px-2 py-0.5 rounded-md mt-0.5">
-                        {item.selectedOption}
+                        {requiresBeerSelection(item.product.name)
+                          ? `Tipo de cerveza: ${item.selectedOption}`
+                          : item.selectedOption}
                       </span>
                     )}
                     {item.selectedToppings && item.selectedToppings.length > 0 && (
