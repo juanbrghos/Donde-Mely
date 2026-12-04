@@ -8,8 +8,8 @@ async function main() {
 
   // 1. Kitchen User
   const kitchenUsername = process.env.KITCHEN_USER?.trim();
-  const kitchenPassword = process.env.KITCHEN_PASS?.trim();
-  if (!kitchenUsername || !kitchenPassword) {
+  const kitchenPassword = process.env.KITCHEN_PASS;
+  if (!kitchenUsername || !kitchenPassword?.trim()) {
     throw new Error('KITCHEN_USER and KITCHEN_PASS must be configured before seeding.');
   }
   if (kitchenUsername.length < 3 || kitchenUsername.length > 50 || kitchenPassword.length < 12 || kitchenPassword.length > 100) {
@@ -18,20 +18,26 @@ async function main() {
   const salt = await bcrypt.genSalt(10);
   const passwordHash = await bcrypt.hash(kitchenPassword, salt);
 
-  const kitchenUser = await prisma.kitchenUser.upsert({
-    where: { username: kitchenUsername },
-    update: {
-      passwordHash,
-      name: 'Cocina & Caja Donde Mely',
-      role: 'KITCHEN'
-    },
-    create: {
-      username: kitchenUsername,
-      passwordHash,
-      name: 'Cocina & Caja Donde Mely',
-      role: 'KITCHEN'
-    }
+  const existingKitchenUser = await prisma.kitchenUser.findFirst({
+    where: { username: { equals: kitchenUsername, mode: 'insensitive' } },
   });
+  const kitchenUser = existingKitchenUser
+    ? await prisma.kitchenUser.update({
+      where: { id: existingKitchenUser.id },
+      data: {
+        passwordHash,
+        name: 'Cocina & Caja Donde Mely',
+        role: 'KITCHEN'
+      }
+    })
+    : await prisma.kitchenUser.create({
+      data: {
+        username: kitchenUsername,
+        passwordHash,
+        name: 'Cocina & Caja Donde Mely',
+        role: 'KITCHEN'
+      }
+    });
   console.log(`[OK] Usuario de cocina verificado/creado: ${kitchenUser.username}`);
 
   // 2. Categories in exact required order:
@@ -139,7 +145,7 @@ async function main() {
       name: 'Agua chile',
       description: 'Camarones frescos marinados en jugo de limón, chiles verdes, cebolla morada y pepino.',
       price: 65.00,
-      imageUrl: '/menu/Agua chile.webp',
+      imageUrl: '/menu/Agua chile.jpeg',
       categorySlug: 'ceviches'
     },
     {
@@ -166,21 +172,21 @@ async function main() {
       name: 'Shots de concha',
       description: 'Shots de conchas frescas recién extraídas con jugo cítrico sazonado.',
       price: 50.00,
-      imageUrl: '/menu/shots de concha.jpg',
+      imageUrl: '/menu/shots de concha.webp',
       categorySlug: 'ceviches'
     },
     {
       name: 'Mariscada',
       description: 'Selección generosa de frutos del mar marinados con especias y limón.',
       price: 80.00,
-      imageUrl: '/menu/Mariscada.jpg',
+      imageUrl: '/menu/Mariscada.webp',
       categorySlug: 'ceviches'
     },
     {
       name: 'Conchitas preparadas',
       description: 'Frescas conchitas preparadas al momento con sazón de la casa.',
       price: 30.00,
-      imageUrl: '/menu/Conchas preparadas.jpg',
+      imageUrl: '/menu/Conchas preparadas.webp',
       categorySlug: 'ceviches',
       options: [
         { name: 'Media docena', price: 30.00 },
@@ -218,7 +224,7 @@ async function main() {
       categorySlug: 'snacks'
     },
     {
-      name: 'Ricito preparado grande',
+      name: 'Ricito preparado en bandeja',
       description: 'Porción grande de ricitos preparados con abundante salsa, limón y sazón.',
       price: 50.00,
       imageUrl: '/menu/Ricito grande.webp',
@@ -353,8 +359,11 @@ async function main() {
     if (!categoryId) continue;
 
     // Check if product exists by name and category
+    const previousName = item.name === 'Ricito preparado en bandeja'
+      ? 'Ricito preparado grande'
+      : item.name;
     const existing = await prisma.product.findFirst({
-      where: { name: item.name, categoryId }
+      where: { name: { in: [item.name, previousName] }, categoryId }
     });
 
     let product;
@@ -362,6 +371,7 @@ async function main() {
       product = await prisma.product.update({
         where: { id: existing.id },
         data: {
+          name: item.name,
           description: item.description,
           price: item.price,
           imageUrl: item.imageUrl,

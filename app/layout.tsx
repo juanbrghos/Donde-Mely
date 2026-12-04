@@ -5,7 +5,8 @@ export const metadata: Metadata = {
   title: 'Donde Mely - Cevichería, Micheladas & Snacks',
   description: 'Menú digital interactivo de Cevichería Donde Mely. Sabor auténtico del mar, micheladas preparadas, snacks y fresas con crema.',
   icons: {
-    icon: '/menu/Logo.webp',
+    icon: '/menu/Logo.jpeg',
+    apple: '/menu/Logo.jpeg',
   },
 };
 
@@ -22,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
-      <body className="min-h-screen bg-[#0B0B0D] text-[#F4F4F5] antialiased selection:bg-[#FACC15] selection:text-[#0B0B0D]">
+    <html lang="es">
+      <body className="min-h-screen bg-[#FFFDF7] text-[#242424] antialiased selection:bg-[#FACC15] selection:text-[#0B0B0D]">
         {children}
       </body>
     </html>

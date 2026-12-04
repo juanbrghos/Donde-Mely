@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --background: #0B0B0D;
-  --foreground: #F4F4F5;
+  color-scheme: light;
+  --background: #fffdf7;
+  --foreground: #242424;
 }
 
 body {
@@ -14,23 +15,36 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Custom sleek dark scrollbar */
+/* Preserve the existing component classes while presenting them in the new light theme. */
+[class*="bg-[#0B0B0D]"] { background-color: #ffffff !important; }
+[class*="bg-[#0E0E11]"] { background-color: #fffdf7 !important; }
+[class*="bg-[#151519]"] { background-color: #ffffff !important; }
+[class*="bg-[#1B1B20]"] { background-color: #f5f5f4 !important; }
+[class*="border-[#2A2A32]"] { border-color: #e5e7eb !important; }
+[class*="border-[#3F3F46]"] { border-color: #d1d5db !important; }
+[class~="text-white"],
+[class*="text-[#F4F4F5]"] { color: #242424 !important; }
+[class*="text-[#D4D4D8]"] { color: #374151 !important; }
+[class*="text-[#A1A1AA]"],
+[class*="text-[#71717A]"] { color: #6b7280 !important; }
+[class*="text-[#FACC15]"],
+[class*="text-[#FDE047]"] { color: #8a5a00 !important; }
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0E0E11;
+  background: #fffdf7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2A32;
+  background: #d1d5db;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FACC15;
+  background: #eab308;
 }
 
-/* Hide scrollbar for category tabs */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

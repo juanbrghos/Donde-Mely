@@ -63,3 +63,35 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getKitchenSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Acceso no autorizado' }, { status: 401 });
+    }
+
+    const idResult = z.string().uuid().safeParse(params.id);
+    if (!idResult.success) {
+      return NextResponse.json({ success: false, error: 'Identificador de pedido inválido' }, { status: 400 });
+    }
+
+    await prisma.order.delete({ where: { id: idResult.data } });
+    return NextResponse.json({ success: true, message: 'Pedido eliminado correctamente.' });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      return NextResponse.json(
+        { success: false, error: 'Pedido no encontrado.' },
+        { status: 404 }
+      );
+    }
+    console.error('Error deleting kitchen order:', error);
+    return NextResponse.json(
+      { success: false, error: 'Error al eliminar pedido' },
+      { status: 500 }
+    );
+  }
+}

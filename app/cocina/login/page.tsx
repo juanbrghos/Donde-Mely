@@ -73,7 +73,7 @@ export default function KitchenLoginPage() {
           <div className="text-center space-y-3">
             <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#2A2A32] bg-[#0E0E11] mx-auto shadow-md">
               <Image
-                src="/menu/Logo.webp"
+                src="/menu/Logo.jpeg"
                 alt="Logo Oficial Donde Mely"
                 fill
                 sizes="64px"
@@ -89,7 +89,7 @@ export default function KitchenLoginPage() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
                 Usuario de cocina
@@ -99,7 +99,7 @@ export default function KitchenLoginPage() {
                 <input
                   type="text"
                   required
-                  autoComplete="off"
+                  autoComplete="username"
                   disabled={isSubmitting}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -118,7 +118,7 @@ export default function KitchenLoginPage() {
                 <input
                   type="password"
                   required
-                  autoComplete="new-password"
+                  autoComplete="current-password"
                   disabled={isSubmitting}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

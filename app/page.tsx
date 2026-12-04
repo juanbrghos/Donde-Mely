@@ -140,7 +140,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#0B0B0D] text-[#F4F4F5] flex flex-col pb-28">
-      {/* Top Banner / Announcement in rich black + amber */}
+      {/* Top Banner / Announcement */}
       <div className="bg-[#0E0E11] border-b border-[#2A2A32] text-xs py-1.5 px-4 text-center font-bold tracking-wide flex items-center justify-center gap-2 text-[#D4D4D8]">
         <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
         <span>¡Bienvenidos a Donde Mely! Ceviches frescos, micheladas y snacks preparados al instante.</span>
@@ -153,7 +153,7 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-[#2A2A32] bg-[#0B0B0D] flex-shrink-0 shadow-md">
               <Image
-                src="/menu/Logo.webp"
+                src="/menu/Logo.jpeg"
                 alt="Logo Oficial Donde Mely"
                 fill
                 sizes="48px"
@@ -207,19 +207,19 @@ export default function HomePage() {
 
       {/* Hero Gastronomic Banner */}
       <section className="max-w-6xl mx-auto px-4 pt-4 pb-2 w-full">
-        <div className="bg-gradient-to-r from-[#151519] via-[#1B1B20] to-[#0E0E11] border border-[#2A2A32] text-white rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-r from-amber-50 via-white to-amber-100 border border-amber-200 text-[#242424] rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
           <div className="relative z-10 max-w-xl">
-            <span className="text-[10px] uppercase font-black tracking-widest text-[#FACC15] bg-[#0B0B0D] border border-[#FACC15]/30 px-2.5 py-1 rounded-full inline-block mb-2">
+            <span className="text-[10px] uppercase font-black tracking-widest text-amber-800 bg-white border border-amber-200 px-2.5 py-1 rounded-full inline-block mb-2">
               Menú Digital Oficial
             </span>
-            <h2 className="text-xl sm:text-2xl font-black leading-tight text-white">
+            <h2 className="text-xl sm:text-2xl font-black leading-tight text-[#242424]">
               Auténtico Sabor del Mar & Preparaciones Exclusivas
             </h2>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-700 mt-1.5 leading-relaxed">
               Selecciona tu modalidad, personaliza tus platillos y envía tu comanda en tiempo real directo a nuestra cocina.
             </p>
           </div>
-          <div className="absolute -right-8 -bottom-8 w-44 h-44 bg-[#FACC15]/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -right-8 -bottom-8 w-44 h-44 bg-amber-300/30 rounded-full blur-3xl pointer-events-none" />
         </div>
       </section>
 

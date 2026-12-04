@@ -197,7 +197,7 @@ export const CartDrawer: React.FC<Props> = ({
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-[#2A2A32] bg-[#0B0B0D] flex-shrink-0">
               <Image
-                src="/menu/Logo.webp"
+                src="/menu/Logo.jpeg"
                 alt="Logo Donde Mely"
                 fill
                 className="object-contain"

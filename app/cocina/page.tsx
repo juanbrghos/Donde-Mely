@@ -23,7 +23,8 @@ import {
   Filter,
   Check,
   ShoppingBag,
-  Truck
+  Truck,
+  Trash2
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -49,6 +50,7 @@ export default function KitchenDashboard() {
   const [stats, setStats] = useState<DailyStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Filters
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
@@ -121,6 +123,29 @@ export default function KitchenDashboard() {
       console.error('Error updating status:', error);
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleDeleteOrder = async (order: Order) => {
+    if (!window.confirm(`¿Eliminar permanentemente la Orden #${order.orderNumber} de ${order.customerName}?`)) {
+      return;
+    }
+
+    setDeletingId(order.id);
+    try {
+      const response = await fetch(`/api/kitchen/orders/${order.id}`, {
+        method: 'DELETE',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'No se pudo eliminar el pedido.');
+      }
+      await fetchDashboardData();
+    } catch (error) {
+      console.error('Error deleting order:', error);
+      window.alert(error instanceof Error ? error.message : 'No se pudo eliminar el pedido.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -211,7 +236,7 @@ export default function KitchenDashboard() {
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11 rounded-xl overflow-hidden border border-[#2A2A32] bg-[#0B0B0D] flex-shrink-0 shadow-md">
               <Image
-                src="/menu/Logo.webp"
+                src="/menu/Logo.jpeg"
                 alt="Logo Oficial Donde Mely"
                 fill
                 sizes="44px"
@@ -295,7 +320,7 @@ export default function KitchenDashboard() {
           {/* Stats Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Card 1: Total Revenue in Gold */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#1B1B20] to-[#0E0E11] border border-[#FACC15]/40 flex flex-col justify-between shadow-lg">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 flex flex-col justify-between shadow-lg">
               <span className="text-xs font-black text-[#FACC15] uppercase tracking-wider">
                 Total Ingresos Netos
               </span>
@@ -693,6 +718,15 @@ export default function KitchenDashboard() {
                             </button>
                           )}
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOrder(order)}
+                          disabled={deletingId === order.id || updatingId === order.id}
+                          className="w-full py-2 px-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 disabled:opacity-50 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          {deletingId === order.id ? 'Eliminando pedido...' : 'Eliminar pedido'}
+                        </button>
                       </div>
                     </div>
                   );

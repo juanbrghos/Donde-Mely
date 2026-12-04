@@ -89,7 +89,7 @@ export const ProductModal: React.FC<Props> = ({
             className="object-cover"
             onError={() => setImgSrc('/menu/default-placeholder.svg')}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#151519] via-transparent to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-black/20" />
           
           <button
             onClick={onClose}

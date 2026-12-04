@@ -5,7 +5,7 @@ import { createSessionToken, COOKIE_NAME } from '@/lib/auth';
 import { KitchenLoginSchema } from '@/lib/validations';
 
 // A constant fallback hash to prevent timing attacks / user enumeration
-const DUMMY_HASH = '$2a$10$qxnDdAUjMmzSXXVgi4Vz8.OngsBG3yO/ZIM.A82wpYkn.zll8kmhW';
+const DUMMY_HASH = '$2a$10$y3W3ETQW4J/otE0bpQXV5uanvnjXuQa87joalVU1IOpPeb9Vzx842';
 const LOGIN_ATTEMPT_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -58,8 +58,8 @@ export async function POST(request: Request) {
     if (attempts && attempts.resetAt <= now) loginAttempts.delete(attemptKey);
 
     // Secure parameterized query with Prisma ORM (anti-SQLi)
-    const user = await prisma.kitchenUser.findUnique({
-      where: { username },
+    const user = await prisma.kitchenUser.findFirst({
+      where: { username: { equals: username, mode: 'insensitive' } },
     });
 
     // Constant-time execution path to prevent timing attacks

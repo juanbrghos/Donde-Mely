@@ -1,7 +1,7 @@
 import React from 'react';
 import { Order } from '@/lib/types';
 import { requiresBeerSelection } from '@/lib/types';
-import { CheckCircle2, Clock, MapPin, UtensilsCrossed, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Clock, MapPin, UtensilsCrossed, AlertTriangle, ExternalLink } from 'lucide-react';
 
 interface Props {
   order: Order | null;
@@ -85,6 +85,16 @@ export const OrderSuccessModal: React.FC<Props> = ({ order, isOpen, onClose }) =
                   Recuerda presentarte dentro de los 40 minutos posteriores a tu hora. Si no te presentas, la orden pasará a estar disponible según demanda.
                 </span>
               </div>
+              <a
+                href="https://maps.app.goo.gl/pjF6fizvDVroQhNF6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-bold text-amber-800 underline"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Ver ubicación para recoger
+                <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
           )}
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { OrderType } from '@/lib/types';
-import { ShoppingBag, Truck, UtensilsCrossed, Clock } from 'lucide-react';
+import { ShoppingBag, Truck, UtensilsCrossed, Clock, MapPin, ExternalLink } from 'lucide-react';
 
 interface Props {
   currentType: OrderType;
@@ -78,6 +78,20 @@ export const ModalitySelector: React.FC<Props> = ({ currentType, onChange }) => 
           );
         })}
       </div>
+      {currentType === 'PICKUP' && (
+        <a
+          href="https://maps.app.goo.gl/pjF6fizvDVroQhNF6"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 shrink-0" />
+            <span>Ubicación de Donde Mely para recoger tu pedido</span>
+          </span>
+          <ExternalLink className="h-4 w-4 shrink-0" />
+        </a>
+      )}
     </div>
   );
 };
